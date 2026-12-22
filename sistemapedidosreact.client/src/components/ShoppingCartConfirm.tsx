@@ -29,7 +29,7 @@ export default function ShoppingCartConfirm({ prop, totalPrice, onConfirm, onClo
     const [delay, setDelay] = useState<string>('');
     const [parameters, setParameters] = useState<any[]>([]);
     const [loadingParameters, setLoadingParameters] = useState(true);
-    const [selectedDate, setSelectedDate] = useState('2025-12-24');
+    const [selectedDate, setSelectedDate] = useState('2026-12-24');
     const [selectedTime, setSelectedTime] = useState('12:00');
 
     const [categorySchedules, setCategorySchedules] = useState<any[]>(propCategorySchedules || []);
@@ -133,7 +133,7 @@ export default function ShoppingCartConfirm({ prop, totalPrice, onConfirm, onClo
                         <p className="font-semibold w-fit leading-5" style={{ maxWidth: '200px' }}>{item.quantity} x {item.name}</p>
                         <span className="text-green-600">{formatMoney(item.totalPrice)}</span>
                     </div>
-                    <p className="text-gray-500">{item.toppings.map((topping: any) => topping.name).join(', ')}</p>
+                    <p className="text-gray-500">{item.toppings.map((topping: any) => topping.quantity > 1 ? `${topping.quantity} x ${topping.name}` : topping.name).join(', ')}</p>
                 </li>
             )
         })
@@ -415,38 +415,38 @@ export default function ShoppingCartConfirm({ prop, totalPrice, onConfirm, onClo
             localStorage.removeItem('customerPhoneNumber');
         }
 
-        //console.log(order);
-        let response = await CreateOrder(order);
+        console.log(order);
+        // let response = await CreateOrder(order);
 
-        if (response) {
-            const allParameters = parameters.length > 0 ? parameters : await GetAllParameters() || [];
-            let messageDelay = '';
+        // if (response) {
+        //     const allParameters = parameters.length > 0 ? parameters : await GetAllParameters() || [];
+        //     let messageDelay = '';
 
-            const categoryName = shoppingCart[0]?.category?.name?.toUpperCase()?.trim();
-            if (categoryName && categoryName !== 'PICADAS' && categoryName !== 'MENU FIESTAS') {
-                const customDelayParameter = allParameters.find((p: any) => p.key === `DELAY ${categoryName}`);
-                if (customDelayParameter && customDelayParameter.value) {
-                    messageDelay = `\nPuede retirarlo dentro de ${customDelayParameter.value} minutos.`;
-                }
-            }
+        //     const categoryName = shoppingCart[0]?.category?.name?.toUpperCase()?.trim();
+        //     if (categoryName && categoryName !== 'PICADAS' && categoryName !== 'MENU FIESTAS') {
+        //         const customDelayParameter = allParameters.find((p: any) => p.key === `DELAY ${categoryName}`);
+        //         if (customDelayParameter && customDelayParameter.value) {
+        //             messageDelay = `\nPuede retirarlo dentro de ${customDelayParameter.value} minutos.`;
+        //         }
+        //     }
 
-            if (!messageDelay) {
-                const delayParameter = allParameters.find((p: any) => p.key === ParameterEnum.DELAY);
-                messageDelay = delayParameter?.value ? `\nPuede retirarlo dentro de ${delayParameter?.value}.` : '';
-            }
+        //     if (!messageDelay) {
+        //         const delayParameter = allParameters.find((p: any) => p.key === ParameterEnum.DELAY);
+        //         messageDelay = delayParameter?.value ? `\nPuede retirarlo dentro de ${delayParameter?.value}.` : '';
+        //     }
 
-            messageDelay = (response?.orderDetail?.cookingTime! > 0 || scheduledSpecialOrder) && dateOrderScheduled != '' ? `\nPuede retirarlo a partir de ${dateOrderScheduled}hs.` : messageDelay;
+        //     messageDelay = (response?.orderDetail?.cookingTime! > 0 || scheduledSpecialOrder) && dateOrderScheduled != '' ? `\nPuede retirarlo a partir de ${dateOrderScheduled}hs.` : messageDelay;
 
-            setLoading(false);
-            onProcess(false);
-            //showToast({ title: `Código: ${response?.id}`, description: `Su pedido está en proceso.` });
-            onConfirm({ title: `Código: ${response?.id}`, description: `Su pedido está en proceso. ${messageDelay}` });
-        }
-        else {
-            setLoading(false);
-            onProcess(false);
-            onClose();
-        }
+        //     setLoading(false);
+        //     onProcess(false);
+        //     //showToast({ title: `Código: ${response?.id}`, description: `Su pedido está en proceso.` });
+        //     onConfirm({ title: `Código: ${response?.id}`, description: `Su pedido está en proceso. ${messageDelay}` });
+        // }
+        // else {
+        //     setLoading(false);
+        //     onProcess(false);
+        //     onClose();
+        // }
     }
 
     const handleCheckboxScheduled = () => {
@@ -517,8 +517,8 @@ export default function ShoppingCartConfirm({ prop, totalPrice, onConfirm, onClo
                             <div className="flex gap-3 justify-between my-2">
                                 <p className="text-md mt-1">Seleccione Día:</p>
                                 <select className="w-30 px-1 rounded-sm text-sm" onChange={handleSelectedDateChange}>
-                                    <option value="2025-12-24">24/12/2025</option>
-                                    <option value="2025-12-31">31/12/2025</option>
+                                    <option value="2026-12-24">24/12/2026</option>
+                                    <option value="2026-12-31">31/12/2026</option>
                                 </select>
                             </div>
 

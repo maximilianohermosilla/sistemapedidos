@@ -26,10 +26,10 @@ export default function ProductInfo({ product, onConfirm }: any) {
     }, [product]);
 
     useEffect(() => {
-        const sumToppings = selectedToppings.reduce((accumulator: any, topping: any) => accumulator + topping?.price, 0);
+        const sumToppings = selectedToppings.reduce((accumulator: any, topping: any) => accumulator + ((topping?.price || 0) * (topping?.quantity || 1)), 0);
         setTotalPrice((item?.price * itemQuantity) + sumToppings);
         validateToppings();
-    }, [selectedToppings, item?.price, itemQuantity]);
+    }, [selectedToppings, item?.price, itemQuantity, toppings]);
 
     useEffect(() => {
         setSelectedToppings(cartContext.cartItems.find((cartItem: any) => item?.id === cartItem.id)?.toppings || []);
@@ -57,12 +57,37 @@ export default function ProductInfo({ product, onConfirm }: any) {
     }
 
     const handleTopping = (topping: any) => {
-        if (topping?.multiple) {
+        if (topping?.isQuantity) {
+            updateToppingQuantity(topping);
+        }
+        else if (topping?.multiple) {
             updateToppingMultiple(topping);
         }
         else {
             updateToppingUnique(topping);
         }
+    }
+
+    const updateToppingQuantity = (topping: any) => {
+        const selectedToppingsTemp = [...selectedToppings];
+        const index = selectedToppingsTemp.findIndex((selectedTopping: any) =>
+            selectedTopping.categoryId === topping.categoryId
+            && selectedTopping.productNumber === topping.productNumber
+            && selectedTopping.id === topping.id);
+
+        if (topping.quantity > 0) {
+            if (index >= 0) {
+                selectedToppingsTemp[index] = topping;
+            }
+            else {
+                selectedToppingsTemp.push(topping);
+            }
+        }
+        else if (index >= 0) {
+            selectedToppingsTemp.splice(index, 1);
+        }
+
+        setSelectedToppings(selectedToppingsTemp);
     }
 
     const updateToppingMultiple = (topping: any) => {
@@ -123,6 +148,15 @@ export default function ProductInfo({ product, onConfirm }: any) {
                         toppingIncomplete = true;
                     }
                 }
+                else if (topping?.category?.minQty > 1) {
+                    const categoryTotalQty = selectedToppings
+                        .filter((t: any) => t.categoryId === topping?.category?.id && t.productNumber === index)
+                        .reduce((acc: number, t: any) => acc + (t.quantity || 1), 0);
+
+                    if (categoryTotalQty < topping?.category?.minQty || (topping?.category?.maxQty > 0 && categoryTotalQty > topping?.category?.maxQty)) {
+                        toppingIncomplete = true;
+                    }
+                }
             })
         }
         setRequiredToppings(toppingIncomplete);
@@ -131,7 +165,7 @@ export default function ProductInfo({ product, onConfirm }: any) {
     const renderToppings = (_item: any, index: number) => {
         if (toppings) {
             return toppings.map((topping: any) =>
-                <ProductInfoTopping key={`${topping.category.id}_${itemQuantity}`} toppingProp={topping} productNumber={index} setSelectedTopping={handleTopping}
+                <ProductInfoTopping key={`${topping.category.id}_${index}`} toppingProp={topping} productNumber={index} setSelectedTopping={handleTopping}
                     checked={selectedToppings.find((t: any) => t.categoryId === topping.category.id && t.productNumber === index)}
                     multipleChecked={selectedToppings.filter((t: any) => t.categoryId === topping.category.id && t.productNumber === index)}
                 />);
