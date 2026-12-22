@@ -285,9 +285,10 @@ export default function ShoppingCartConfirm({ prop, totalPrice, onConfirm, onClo
 
         shoppingCart.forEach((item: any) => {
             const productNumbersToppings = item?.toppings?.map((topping: any) => topping.productNumber);
-            const uniqueProductNumbers = [...new Set(productNumbersToppings)];
+            //const uniqueProductNumbers = [...new Set(productNumbersToppings)];
 
-            if (item.quantity > 1 && uniqueProductNumbers.length > 1) {
+            //if (item.quantity > 1 && uniqueProductNumbers.length > 1) {
+            if (item.quantity > 1 && productNumbersToppings && productNumbersToppings?.length > 0) {
                 for (let i = 0; i < item.quantity; i++) {
                     shoppingCartOrder.push({ ...item, quantity: 1, toppings: item.toppings.filter((topping: any) => topping.productNumber === i) });
                 }
