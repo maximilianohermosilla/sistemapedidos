@@ -3,9 +3,6 @@ export const isTimeBetweenHours = (timeString: any, startHour: any, endHour: any
     const [hoursStart, minutesStart] = startHour.split(':').map(Number);
     const [hoursEnd, minutesEnd] = endHour.split(':').map(Number);
 
-    console.log(timeString)
-    console.log(startHour)
-    console.log(endHour)
     const currentTime = new Date();
     currentTime.setHours(hours, minutes, 0, 0);
 
